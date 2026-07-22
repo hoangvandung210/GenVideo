@@ -1,5 +1,4 @@
 import React from "react";
-import { loadFont } from "@remotion/google-fonts/SpaceGrotesk";
 import {
   AbsoluteFill,
   Audio,
@@ -36,10 +35,8 @@ import { CaptionOverlay } from "./components/CaptionOverlay";
 
 const FPS = 30;
 
-const { fontFamily } = loadFont("normal", {
-  weights: ["400", "500", "700"],
-  subsets: ["latin"],
-});
+// Use an installed fallback so unused registered compositions stay offline-safe.
+const fontFamily = "Arial, sans-serif";
 
 const toneGradient = (tone: CinematicTone) => {
   switch (tone) {

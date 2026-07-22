@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import time
@@ -132,6 +133,10 @@ class PiperTTS(BaseTool):
             input=inputs["text"],
             capture_output=True,
             text=True,
+            # Piper narration may contain Vietnamese or other Unicode text on Windows.
+            encoding="utf-8",
+            # Piper's child Python process otherwise inherits the Windows ANSI code page.
+            env={**os.environ, "PYTHONUTF8": "1"},
             timeout=300,
         )
 

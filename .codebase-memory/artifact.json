@@ -1,0 +1,11 @@
+{
+    "schema_version": 1,
+    "commit": "",
+    "indexed_at": "2026-07-21T06:05:12Z",
+    "project": "C-DungHoang-OpenMontage",
+    "nodes": 19636,
+    "edges": 47245,
+    "original_size": 26017792,
+    "compressed_size": 5481405,
+    "compression_level": 9
+}
