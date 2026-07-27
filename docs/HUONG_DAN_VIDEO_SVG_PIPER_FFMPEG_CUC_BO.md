@@ -1,13 +1,13 @@
-# Hướng dẫn tạo video cục bộ bằng SVG + Piper + FFmpeg
+# Hướng dẫn tạo video cục bộ bằng SVG + Piper/VieNeu-TTS + FFmpeg
 
 Hướng dẫn này giúp tạo một video motion graphics có lời thuyết minh chỉ bằng các công cụ chạy cục bộ:
 
 - Hình ảnh cảnh SVG do bạn hoặc GPT tạo,
-- Piper để tạo giọng đọc ngoại tuyến,
+- Piper hoặc VieNeu-TTS để tạo giọng đọc ngoại tuyến,
 - `resvg-py` để chuyển SVG thành ảnh raster,
 - FFmpeg để tạo chuyển động pan/zoom, ghép cảnh, ghép âm thanh và kiểm tra đầu ra.
 
-Không cần API key. Chỉ cần Internet một lần để cài package và tải mô hình giọng đọc Piper.
+Không cần API key. Chỉ cần Internet một lần để cài package và tải mô hình giọng đọc.
 
 ## 1. Thiết lập một lần
 
@@ -31,6 +31,21 @@ Invoke-WebRequest `
 Invoke-WebRequest `
   "https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json?download=true" `
   -OutFile "models\piper\vi_VN-vais1000-medium\vi_VN-vais1000-medium.onnx.json"
+```
+
+Tùy chọn VieNeu-TTS tiếng Việt chất lượng cao hơn chạy CPU/ONNX. VieNeu được cài trong `.venv-vieneu` riêng vì stack ONNX không tương thích với Python 3.14 của dự án. VieNeu v3 Turbo dùng `sea-g2p` đi kèm SDK, nên không cần cài eSpeak NG hoặc quyền Administrator.
+
+```powershell
+python -m pip install --upgrade uv
+python -m uv python install 3.12
+python -m uv venv .venv-vieneu --python 3.12
+python -m uv pip install --python .\.venv-vieneu\Scripts\python.exe vieneu
+```
+
+Kiểm tra provider VieNeu đã sẵn sàng:
+
+```powershell
+python -c "from tools.tool_registry import registry; registry.discover(); print(next(t.get_status().value for t in registry.get_by_capability('tts') if t.name == 'vieneu_tts'))"
 ```
 
 ## 2. Cấu hình mẫu: **Tại sao chúng ta nằm mơ?** — 9:16, 30 giây
@@ -89,6 +104,10 @@ Giữ toàn bộ chữ quan trọng trong vùng an toàn x=90..990 và y=180..16
 
 ## 3. Tạo lời thuyết minh ngoại tuyến
 
+Chọn **một** trong hai lựa chọn bên dưới. Cả hai cùng tạo `assets\audio\narration.wav`, nên các bước SVG và FFmpeg sau đó không thay đổi.
+
+### Lựa chọn A — Piper: nhẹ, ổn định
+
 Dự án có bản sửa lỗi UTF-8 trên Windows trong `tools/audio/piper_tts.py`. Dùng lệnh sau để tiếng Việt và các nội dung Unicode khác được đọc an toàn từ file UTF-8.
 
 ```powershell
@@ -118,6 +137,35 @@ ffprobe -v error -show_entries format=duration `
 ```
 
 Nếu lời đọc quá nhanh, hãy tăng `length_scale`; nếu quá chậm, hãy giảm giá trị này. Điều chỉnh mỗi lần `0.1` rồi tạo lại cho đến khi thời lượng gần với mục tiêu.
+
+### Lựa chọn B — VieNeu-TTS: giọng tiếng Việt tự nhiên hơn
+
+Lệnh này dùng provider `vieneu_tts` đã tích hợp trong dự án. Giọng preset mặc định là `Phạm Tuyên`, phong cách mặc định `tu_nhien`, và lần chạy đầu sẽ tải model vào Hugging Face cache. Sau lần đó có thể chạy offline.
+
+```powershell
+$env:PYTHONUTF8 = "1"
+
+python -c "
+from pathlib import Path
+from tools.audio.vieneu_tts import VieNeuTTS
+
+project = r'projects/why-do-we-dream'
+text = Path(project + r'/artifacts/narration.txt').read_text(encoding='utf-8')
+result = VieNeuTTS().execute({
+    'text': text,
+    'style': 'tu_nhien',
+    'precision': 'int8',
+    'output_path': project + r'/assets/audio/narration.wav'
+})
+print(result.success, result.error or result.data)
+"
+
+ffprobe -v error -show_entries format=duration `
+  -of default=noprint_wrappers=1:nokey=1 `
+  "$Root\assets\audio\narration.wav"
+```
+
+Các phong cách VieNeu là `tu_nhien`, `tin_tuc` và `doc_truyen`. Để chọn một giọng preset khác, tạo file Python mã hóa UTF-8 và thêm `"voice": "Tên giọng"` vào `VieNeuTTS().execute(...)`; không truyền tên có dấu qua PowerShell pipe vì code page Windows có thể làm hỏng dấu tiếng Việt.
 
 ## 4. Chuyển file SVG thành PNG
 
@@ -217,6 +265,7 @@ Chỉ cần thay đổi các mục sau:
 | Video ngang 16:9 | `$Width = 1920`, `$Height = 1080`; đặt SVG viewBox thành `0 0 1920 1080` |
 | Video vuông 1:1 | `$Width = 1080`, `$Height = 1080`; đặt SVG viewBox thành `0 0 1080 1080` |
 | Số lượng cảnh | Thêm hoặc xóa mục trong `$Scenes`; dùng các file `sc*.svg` tương ứng |
-| Tốc độ lời đọc | Tham số `length_scale` của Piper |
+| Giọng đọc | Chọn Piper (nhẹ) hoặc VieNeu-TTS (tự nhiên hơn) tại bước 3 |
+| Tốc độ lời đọc | `length_scale` của Piper; với VieNeu, giữ kịch bản đủ ngắn và kiểm tra thời lượng WAV trước khi render |
 
 Giữ tên trong `$Scenes`, tên các file SVG và kế hoạch cảnh giống nhau. Đây là quy ước đặt tên duy nhất mà các lệnh trên yêu cầu.
