@@ -105,8 +105,8 @@ text = Path(project + r'/artifacts/narration.txt').read_text(encoding='utf-8')
 result = PiperTTS().execute({
     'text': text,
     'model': r'models/piper/vi_VN-vais1000-medium/vi_VN-vais1000-medium.onnx',
-    'length_scale': 1.55,
-    'sentence_silence': 0.12,
+    'length_scale': 1.15,
+    'sentence_silence': 0.22,
     'output_path': project + r'/assets/audio/narration.wav'
 })
 print(result.success, result.error or result.data)
