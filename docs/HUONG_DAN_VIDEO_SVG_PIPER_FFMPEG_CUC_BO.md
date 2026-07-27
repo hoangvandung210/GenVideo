@@ -2,10 +2,10 @@
 
 Hướng dẫn này giúp tạo một video motion graphics có lời thuyết minh chỉ bằng các công cụ chạy cục bộ:
 
-- Hình ảnh cảnh SVG do bạn hoặc GPT tạo,
-- Piper hoặc VieNeu-TTS để tạo giọng đọc ngoại tuyến,
-- `resvg-py` để chuyển SVG thành ảnh raster,
-- FFmpeg để tạo chuyển động pan/zoom, ghép cảnh, ghép âm thanh và kiểm tra đầu ra.
+* Hình ảnh cảnh SVG do bạn hoặc GPT tạo,
+* Piper hoặc VieNeu-TTS để tạo giọng đọc ngoại tuyến,
+* `resvg-py` để chuyển SVG thành ảnh raster,
+* FFmpeg để tạo chuyển động pan/zoom, ghép cảnh, ghép âm thanh và kiểm tra đầu ra.
 
 Không cần API key. Chỉ cần Internet một lần để cài package và tải mô hình giọng đọc.
 
@@ -82,13 +82,13 @@ projects\why-do-we-dream\assets\images\sc5-close.svg
 
 Kế hoạch cảnh gợi ý:
 
-| Cảnh | Thời lượng | Hướng dẫn hình ảnh |
-|---|---:|---|
-| `sc1-hook` | 4 giây | Một người đang ngủ, dấu hỏi lơ lửng, tiêu đề: “Tại sao chúng ta nằm mơ?” |
-| `sc2-rem` | 6 giây | Hình não cách điệu và dạng sóng giấc ngủ REM |
-| `sc3-memory` | 7 giây | Các thẻ ký ức và biểu tượng cảm xúc hòa vào một đám mây giấc mơ |
-| `sc4-theories` | 8 giây | Ba nhánh rõ ràng: cảm xúc, mô phỏng tình huống và hoạt động tự phát |
-| `sc5-close` | 5 giây | Bầu trời đêm yên tĩnh và thông điệp kết thúc |
+| Cảnh           | Thời lượng | Hướng dẫn hình ảnh                                                       |
+| -------------- | ---------: | ------------------------------------------------------------------------ |
+| `sc1-hook`     |     4 giây | Một người đang ngủ, dấu hỏi lơ lửng, tiêu đề: “Tại sao chúng ta nằm mơ?” |
+| `sc2-rem`      |     6 giây | Hình não cách điệu và dạng sóng giấc ngủ REM                             |
+| `sc3-memory`   |     7 giây | Các thẻ ký ức và biểu tượng cảm xúc hòa vào một đám mây giấc mơ          |
+| `sc4-theories` |     8 giây | Ba nhánh rõ ràng: cảm xúc, mô phỏng tình huống và hoạt động tự phát      |
+| `sc5-close`    |     5 giây | Bầu trời đêm yên tĩnh và thông điệp kết thúc                             |
 
 Dùng prompt GPT sau để tạo mã SVG cho từng cảnh:
 
@@ -257,15 +257,15 @@ Mở năm file `*-review.png`. Kiểm tra chữ có hiển thị rõ trong vùng
 
 Chỉ cần thay đổi các mục sau:
 
-| Nhu cầu | Nội dung cần thay đổi |
-|---|---|
-| Chủ đề | `$Project`, `narration.txt` và nội dung SVG |
-| Thời lượng video | `$Duration` và `Seconds` của các cảnh; tổng thời lượng các cảnh phải bằng `$Duration` |
-| Video dọc 9:16 | `$Width = 1080`, `$Height = 1920` |
-| Video ngang 16:9 | `$Width = 1920`, `$Height = 1080`; đặt SVG viewBox thành `0 0 1920 1080` |
-| Video vuông 1:1 | `$Width = 1080`, `$Height = 1080`; đặt SVG viewBox thành `0 0 1080 1080` |
-| Số lượng cảnh | Thêm hoặc xóa mục trong `$Scenes`; dùng các file `sc*.svg` tương ứng |
-| Giọng đọc | Chọn Piper (nhẹ) hoặc VieNeu-TTS (tự nhiên hơn) tại bước 3 |
-| Tốc độ lời đọc | `length_scale` của Piper; với VieNeu, giữ kịch bản đủ ngắn và kiểm tra thời lượng WAV trước khi render |
+| Nhu cầu          | Nội dung cần thay đổi                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| Chủ đề           | `$Project`, `narration.txt` và nội dung SVG                                                            |
+| Thời lượng video | `$Duration` và `Seconds` của các cảnh; tổng thời lượng các cảnh phải bằng `$Duration`                  |
+| Video dọc 9:16   | `$Width = 1080`, `$Height = 1920`                                                                      |
+| Video ngang 16:9 | `$Width = 1920`, `$Height = 1080`; đặt SVG viewBox thành `0 0 1920 1080`                               |
+| Video vuông 1:1  | `$Width = 1080`, `$Height = 1080`; đặt SVG viewBox thành `0 0 1080 1080`                               |
+| Số lượng cảnh    | Thêm hoặc xóa mục trong `$Scenes`; dùng các file `sc*.svg` tương ứng                                   |
+| Giọng đọc        | Chọn Piper (nhẹ) hoặc VieNeu-TTS (tự nhiên hơn) tại bước 3                                             |
+| Tốc độ lời đọc   | `length_scale` của Piper; với VieNeu, giữ kịch bản đủ ngắn và kiểm tra thời lượng WAV trước khi render |
 
 Giữ tên trong `$Scenes`, tên các file SVG và kế hoạch cảnh giống nhau. Đây là quy ước đặt tên duy nhất mà các lệnh trên yêu cầu.
